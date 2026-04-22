@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Application de détection automatique de maladies des plantes par intelligence artificielle — MobileNetV2 Transfer Learning">
+    <title>🌿 Détection de Maladies des Plantes — IA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <!-- ═══════════════ BACKGROUND PARTICLES ═══════════════ -->
+    <div class="bg-particles" aria-hidden="true">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <!-- ═══════════════ HEADER ═══════════════ -->
+    <header id="app-header">
+        <div class="header-content">
+            <h1 class="header-title">
+                <span class="header-icon">🌿</span>
+                <span class="gradient-text">PlantGuard AI</span>
+            </h1>
+            <p class="header-subtitle">
+                Détection et Classification automatique de Maladies des Plantes
+            </p>
+            <div class="header-badges">
+                <span class="tech-badge">Image Processing</span>
+                <span class="tech-badge">10 Classes</span>
+                <span class="tech-badge">5 Espèces</span>
+                <span class="tech-badge">Deep Learning</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
+    <main id="app-main">
+
+        <!-- ── Upload Section ── -->
+        <section id="upload-section" class="section">
+            <h2 class="section-title">
+                <span class="section-icon">📤</span>
+                Analyser une image
+            </h2>
+            <div id="drop-zone" class="drop-zone" role="button" tabindex="0"
+                aria-label="Zone de dépôt d'image — cliquez ou glissez une image ici">
+                <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,image/bmp" hidden>
+                <div class="drop-zone-content">
+                    <div class="drop-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                    </div>
+                    <p class="drop-text-main">Glissez une image de feuille ici</p>
+                    <p class="drop-text-sub">ou cliquez pour sélectionner un fichier</p>
+                    <p class="drop-text-formats">JPG, PNG, WebP — Max 10 Mo</p>
+                </div>
+            </div>
+            <div class="upload-alt-actions">
+                <span class="upload-divider">ou</span>
+                <button id="webcam-toggle-btn" class="btn-webcam" type="button">
+                    <span class="btn-icon">📷</span>
+                    <span>Utiliser la caméra</span>
+                </button>
+            </div>
+            <div id="error-msg" class="error-msg" hidden></div>
+        </section>
+
+        <!-- ── Webcam Section ── -->
+        <section id="webcam-section" class="section" hidden>
+            <div class="webcam-container glass-card">
+                <div class="webcam-header">
+                    <h3 class="webcam-title">
+                        <span>📷</span> Caméra en direct
+                    </h3>
+                    <div class="webcam-status">
+                        <span id="webcam-status-dot" class="status-dot status-dot--active"></span>
+                        <span id="webcam-status-text">En direct</span>
+                    </div>
+                </div>
+                <div class="webcam-video-wrap">
+                    <video id="webcam-video" autoplay playsinline muted></video>
+                    <canvas id="webcam-canvas" hidden></canvas>
+                    <div id="webcam-overlay" class="webcam-overlay">
+                        <div class="webcam-crosshair"></div>
+                    </div>
+                </div>
+                <div class="webcam-actions">
+                    <button id="webcam-capture-btn" class="btn-primary" type="button">
+                        <span class="btn-icon">📸</span>
+                        <span class="btn-text">Capturer & Analyser</span>
+                    </button>
+                    <button id="webcam-stop-btn" class="btn-secondary" type="button">
+                        <span>⏹ Arrêter la caméra</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Preview + Analyze ── -->
+        <section id="preview-section" class="section" hidden>
+            <div class="preview-container glass-card">
+                <div class="preview-image-wrap">
+                    <img id="preview-img" alt="Image à analyser" />
+                </div>
+                <div class="preview-actions">
+                    <button id="analyze-btn" class="btn-primary" type="button">
+                        <span class="btn-icon">🔬</span>
+                        <span class="btn-text">Analyser</span>
+                        <span class="btn-loader" hidden></span>
+                    </button>
+                    <button id="reset-btn" class="btn-secondary" type="button">
+                        <span>↩ Changer d'image</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Loading State ── -->
+        <section id="loading-section" class="section" hidden>
+            <div class="loading-card glass-card">
+                <div id="loading-spinner" class="spinner"></div>
+                <p class="loading-text">Analyse en cours…</p>
+                <div class="skeleton-bars">
+                    <div class="skeleton"></div>
+                    <div class="skeleton"></div>
+                    <div class="skeleton"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Results ── -->
+        <section id="results-section" class="section" hidden>
+            <h2 class="section-title">
+                <span class="section-icon">📊</span>
+                Résultat du diagnostic
+            </h2>
+
+            <!-- Top Prediction Card -->
+            <div id="result-card" class="result-card glass-card">
+                <div class="result-header">
+                    <span id="result-emoji" class="result-emoji"></span>
+                    <div class="result-info">
+                        <h3 id="result-class" class="result-class"></h3>
+                        <span id="status-badge" class="status-badge"></span>
+                    </div>
+                </div>
+                <div class="result-confidence">
+                    <div class="confidence-label">
+                        <span>Confiance</span>
+                        <span id="confidence-value" class="confidence-value mono"></span>
+                    </div>
+                    <div class="confidence-track">
+                        <div id="confidence-bar" class="confidence-bar"></div>
+                    </div>
+                </div>
+                <div id="disease-info" class="disease-info" hidden>
+                    <div class="disease-info-header">
+                        <span>💡</span>
+                        <span>Informations sur la maladie</span>
+                    </div>
+                    <p id="disease-description" class="disease-description"></p>
+                </div>
+                <div class="result-meta">
+                    <span class="meta-item">
+                        <span class="meta-icon">⚡</span>
+                        Inférence : <span id="inference-time" class="mono"></span>
+                    </span>
+                    <span class="meta-item">
+                        <span class="meta-icon">🤖</span>
+                        MobileNetV2
+                    </span>
+                </div>
+            </div>
+
+            <!-- All Probabilities -->
+            <div class="probabilities-card glass-card">
+                <h3 class="prob-title">Probabilités par classe</h3>
+                <div id="prob-bars" class="prob-bars"></div>
+            </div>
+        </section>
+
+        <!-- ── History ── -->
+        <section id="history-section" class="section" hidden>
+            <h2 class="section-title">
+                <span class="section-icon">🕒</span>
+                Historique récent
+            </h2>
+            <div id="history-list" class="history-list"></div>
+        </section>
+
+        <!-- ── Examples Gallery ── -->
+        <section id="examples-section" class="section">
+            <h2 class="section-title">
+                <span class="section-icon">🖼️</span>
+                Exemples du dataset
+            </h2>
+            <p class="section-desc">Cliquez sur une image pour la tester avec le modèle</p>
+            <div id="examples-grid" class="examples-grid"></div>
+            <p id="examples-empty" class="examples-empty" hidden>
+                Aucune image d'exemple trouvée dans <code>sample_images/</code>
+            </p>
+        </section>
+
+    </main>
+
+    <!-- ═══════════════ FOOTER ═══════════════ -->
+    <footer id="app-footer">
+        <div class="footer-content">
+            <p>
+                <strong>PlantGuard AI</strong> — Projet de détection de maladies des plantes
+            </p>
+            <p class="footer-sub">
+                Dataset : <a href="https://github.com/abdallahalidev/plantvillage-dataset" target="_blank"
+                    rel="noopener">PlantVillage</a>
+                · Modèle : MobileNetV2 Transfer Learning
+                · 10 classes · 5 espèces
+            </p>
+        </div>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+
+</html>
