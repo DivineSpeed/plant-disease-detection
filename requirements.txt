@@ -1,0 +1,5 @@
+flask
+keras>=3.10
+numpy
+opencv-python-headless
+tensorflow>=2.17
